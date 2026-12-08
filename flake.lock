@@ -71,11 +71,11 @@
     "lowrisc_cheriot_sail": {
       "flake": false,
       "locked": {
-        "lastModified": 1751378461,
-        "narHash": "sha256-UWu5fPr+1ScxhxvBKSBe9AY54bfjTXLxsCErg45z/yI=",
+        "lastModified": 1796749059,
+        "narHash": "sha256-Udra8jW7/Qc1lwiThkPKS4kjM8uRDgYFwTZfVHuV6nU=",
         "ref": "formal",
-        "rev": "ac58b3f809656a4ad8ffe876c279e95bb0898362",
-        "revCount": 472,
+        "rev": "ff360eca13e375a24ab5805a292700a5313b0503",
+        "revCount": 473,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/lowrisc/cheriot-sail"
