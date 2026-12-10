@@ -773,13 +773,18 @@ module ibex_decoder import cheri_pkg::*; #(
             default: csr_illegal = 1'b1;
           endcase
 
-          // always allow access to the following CSRs even without ASR permission 
-          //   -- 0xC01-0xC9F (unpriviledged counters)
-          //   -- 0xB01-0xB9F (m-mode counters). 
-          //      note 0xb01 is undefined per rvi spec. CSR register logic will handle it.
+          // CSR accesses allowed without ASR permission, as in the CHERIoT Sail
+          // specification (cheri_addr_checks.sail, ext_check_CSR): only reads of
+          // mcycle, minstret, mcycleh, minstreth, cycle, time, instret, cycleh,
+          // timeh and instreth. CSRRW(I) always writes; CSRRS(I)/CSRRC(I) write
+          // iff rs1/uimm != 0.
           csr_cheri_always_ok_o = CHERIoTEn & cheri_pmode_i &
-                                  (((instr[31:28] == 4'hb) || (instr[31:28] == 4'hc)) && 
-                                   ((instr[27] == 1'b0) || (instr[26:25] == 2'b00))); 
+                                  ~((instr[13:12] == 2'b01) || (instr[19:15] != 5'b0)) &
+                                  ((instr[31:20] == 12'hB00) || (instr[31:20] == 12'hB02) ||
+                                   (instr[31:20] == 12'hB80) || (instr[31:20] == 12'hB82) ||
+                                   (instr[31:20] == 12'hC00) || (instr[31:20] == 12'hC01) ||
+                                   (instr[31:20] == 12'hC02) || (instr[31:20] == 12'hC80) ||
+                                   (instr[31:20] == 12'hC81) || (instr[31:20] == 12'hC82));
        
           illegal_insn = csr_illegal;
         end
