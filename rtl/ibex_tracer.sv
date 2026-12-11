@@ -732,7 +732,7 @@ module ibex_tracer import cheri_pkg::*; # (
   endfunction
 
   function automatic void decode_compressed_load_insn(input string mnemonic);
-    logic [7:0] imm;
+    logic [8:0] imm;
 
     if ((rvfi_insn[15:13] == 3'b011) && (rvfi_insn[1:0] == OPCODE_C0))  begin
       // CHERI: c.clc, use RV64 c.ld encoding
@@ -763,7 +763,7 @@ module ibex_tracer import cheri_pkg::*; # (
   endfunction
 
   function automatic void decode_compressed_store_insn(input string mnemonic);
-    logic [7:0] imm;
+    logic [8:0] imm;
 
 
     if ((rvfi_insn[15:13] == 3'b111) && (rvfi_insn[1:0] == OPCODE_C0)) begin
