@@ -444,12 +444,16 @@ module ibex_top import ibex_pkg::*; import cheri_pkg::*; #(
     localparam int unsigned NRegs = RV32E? 16 : 32;
     localparam int unsigned NCaps = 16;
 
+    // With TRVKBypass a reserved register is released in the cycle its revocation check clears
+    // the tag. Without a writeback stage an instruction released in that cycle also writes the
+    // register file in that cycle, and the tag clear would apply to the value it writes.
     cheri_regfile #(
       .NREGS     (NRegs),
       .NCAPS     (NCaps),
       .RegFileECC(RegFileECC),
       .DataWidth (RegFileDataWidth),
-      .CheriPPLBC(CheriPPLBC)
+      .CheriPPLBC(CheriPPLBC),
+      .TRVKBypass(WritebackStage)
     ) register_file_i (
       .clk_i         (clk),
       .rst_ni        (rst_ni),

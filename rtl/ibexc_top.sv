@@ -400,11 +400,15 @@ module ibex_top import ibex_pkg::*; import cheri_pkg::*; #(
   /////////////////////////////////
   // Register file Instantiation //
   /////////////////////////////////
+  // With TRVKBypass a reserved register is released in the cycle its revocation check clears
+  // the tag. Without a writeback stage an instruction released in that cycle also writes the
+  // register file in that cycle, and the tag clear would apply to the value it writes.
   if (RV32E) begin
     cheri_regfile #(
       .NREGS(16),
       .NCAPS(16),
-      .CheriPPLBC(CheriPPLBC)
+      .CheriPPLBC(CheriPPLBC),
+      .TRVKBypass(WritebackStage)
     ) register_file_i (
       .clk_i         (clk),
       .rst_ni        (rst_ni),
@@ -433,7 +437,8 @@ module ibex_top import ibex_pkg::*; import cheri_pkg::*; #(
     cheri_regfile #(
       .NREGS(32),
       .NCAPS(16),
-      .CheriPPLBC(CheriPPLBC)
+      .CheriPPLBC(CheriPPLBC),
+      .TRVKBypass(WritebackStage)
     ) register_file_i (
       .clk_i         (clk),
       .rst_ni        (rst_ni),
