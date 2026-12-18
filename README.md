@@ -75,6 +75,8 @@ Exceptions are generated in the case of access rule violations.
 
 The cheriot-ibex CLC implementation provides an optional load-filter feature. When enabled (cheri_tsafe_en_i == 1), the CLC instruction checks a memory area which contains shadow bits for the heap memory data at 8-byte granularity. The tag bit of the loaded capability is cleared if the corresponding shadow bits == 1 (revoked). The shadow bits are accessed through a dedicated memory interface (tsmap_*).
 
+The load filter requires the parameter CheriPPLBC == 1 (the default). When CheriPPLBC == 0, there is no load filter: CLC loads capabilities without checking the shadow bits, whatever the value of cheri_tsafe_en_i.
+
 ## Integrated hardware accelerators 
 
 When configured accordingly, cheriot-ibex contains 2 internal tightly-coupled hardware accelerators,
