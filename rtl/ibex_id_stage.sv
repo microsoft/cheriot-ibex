@@ -567,8 +567,9 @@ module ibex_id_stage import cheri_pkg::*; #(
 
   assign ex_valid_all   = instr_is_cheri_id_o ? cheri_ex_valid_i : ex_valid_i;
 
-  // If use "internal" CLBC, execution is sequential/multicyle. Otherwise use pipelined version.
-  assign cheri_load_o   = cheri_operator_o[CLOAD_CAP] & (~cheri_tsafe_en_i | CheriPPLBC);
+  // CLC is always a load that waits for its data. The load barrier is done by the pipelined
+  // cheri_trvk_stage, which only exists when CheriPPLBC == 1.
+  assign cheri_load_o   = cheri_operator_o[CLOAD_CAP];
 
   assign cheri_store_o  = cheri_operator_o[CSTORE_CAP];
 

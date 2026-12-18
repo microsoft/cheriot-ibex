@@ -121,8 +121,7 @@ module cheri_decoder import cheri_pkg::*; # (
   // However it is merged into the overall rf_we and used to generate stall_cheri_trvk
   assign cheri_rf_we_dec_o = cheri_opcode_en_i & (|cheri_operator_o);
 
-  assign cheri_multicycle_dec_o = (cheri_operator_o[CLOAD_CAP] & cheri_tsafe_en_i & ~CheriPPLBC) |
-                                  (CheriSBND2 & (cheri_operator_o[CSET_BOUNDS] |
+  assign cheri_multicycle_dec_o = (CheriSBND2 & (cheri_operator_o[CSET_BOUNDS] |
                                    cheri_operator_o[CSET_BOUNDS_IMM] |
                                    cheri_operator_o[CSET_BOUNDS_EX] |
                                    cheri_operator_o[CRRL] | cheri_operator_o[CRAM]));
