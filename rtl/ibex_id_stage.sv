@@ -849,10 +849,13 @@ module ibex_id_stage import cheri_pkg::*; #(
   typedef enum logic { FIRST_CYCLE, MULTI_CYCLE } id_fsm_e;
   id_fsm_e id_fsm_q, id_fsm_d;
 
+  // An illegal instruction traps without completing a multi-cycle operation, so it must not leave
+  // the FSM in MULTI_CYCLE for the next instruction. With writeback stage instr_executing is
+  // already low for an illegal instruction.
   always_ff @(posedge clk_i or negedge rst_ni) begin : id_pipeline_reg
     if (!rst_ni) begin
       id_fsm_q <= FIRST_CYCLE;
-    end else if (instr_executing) begin
+    end else if (instr_executing & ~illegal_insn_dec) begin
       id_fsm_q <= id_fsm_d;
     end
   end
@@ -1142,7 +1145,10 @@ module ibex_id_stage import cheri_pkg::*; #(
 
     assign multicycle_done = (cheri_lsu_req_dec | lsu_req_dec) ? lsu_resp_valid_i : ex_valid_all;
 
-    assign data_req_allowed = instr_first_cycle;
+    // An illegal instruction must not issue a memory request, as it traps without waiting for
+    // the response. The decoder does not clear data_req_o when only the register addresses are
+    // illegal (with writeback stage, instr_kill stops such a request instead).
+    assign data_req_allowed = instr_first_cycle & ~illegal_insn_dec;
 
     // Without Writeback Stage always stall the first cycle of a load/store.
     // Then stall until it is complete
@@ -1155,7 +1161,8 @@ module ibex_id_stage import cheri_pkg::*; #(
     // Without writeback stage any valid instruction that hasn't seen an error will execute
     assign instr_executing_spec = instr_valid_i & ~instr_fetch_err_i & controller_run;
     assign instr_executing      = instr_executing_spec;
-    assign cheri_exec_id_o      = instr_executing;
+    // An illegal CHERI instruction must not execute (e.g. issue the memory requests of CLC/CSC)
+    assign cheri_exec_id_o      = instr_executing & ~illegal_insn_dec;
 
     `ASSERT(IbexStallIfValidInstrNotExecuting,
       instr_valid_i & ~instr_fetch_err_i & ~instr_executing & controller_run |-> stall_id)
