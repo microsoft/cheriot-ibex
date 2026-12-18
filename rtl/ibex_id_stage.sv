@@ -1150,10 +1150,28 @@ module ibex_id_stage import cheri_pkg::*; #(
 
     // No load hazards without Writeback Stage
     assign stall_ld_hz   = 1'b0;
-    assign stall_cheri_trvk = 1'b0;    // CheriPPLBC can't work with 2-stage pipeline configuration
 
-    // Without writeback stage any valid instruction that hasn't seen an error will execute
-    assign instr_executing_spec = instr_valid_i & ~instr_fetch_err_i & controller_run;
+    // A CLC reserves its destination register until cheri_trvk_stage has checked the loaded
+    // capability against the revocation map, which finishes after the CLC has completed. As in
+    // gen_stall_mem, hold an instruction that reads or writes a reserved register. Only check in
+    // the first cycle: a CLC stays in ID/EX until its data arrives and must not stall on its own
+    // reservation, and no other reservation can be made while an instruction executes.
+    // The register file is built without TRVKBypass in this configuration (see ibex_top).
+    logic rf_we_or_load_valid;
+    assign rf_we_or_load_valid = rf_we_or_load & instr_valid_i & ~instr_fetch_err_i &
+                                 ~illegal_insn_o;
+
+    assign stall_cheri_trvk = (CHERIoTEn & cheri_pmode_i & CheriPPLBC) ?
+                               (instr_first_cycle &
+                                ((rf_ren_a && ~rf_reg_rdy_i[rf_raddr_a_o]) |
+                                 (rf_ren_b && ~rf_reg_rdy_i[rf_raddr_b_o]) |
+                                 (rf_we_or_load_valid && ~rf_reg_rdy_i[rf_waddr_id_o]))) :
+                               1'b0;
+
+    // Without writeback stage any valid instruction that hasn't seen an error will execute, once
+    // the registers it uses are not reserved
+    assign instr_executing_spec = instr_valid_i & ~instr_fetch_err_i & controller_run &
+                                  ~stall_cheri_trvk;
     assign instr_executing      = instr_executing_spec;
     assign cheri_exec_id_o      = instr_executing;
 
